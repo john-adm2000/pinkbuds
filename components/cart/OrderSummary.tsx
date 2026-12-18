@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 
 import { coupons, useCart } from "@/context/CartContext";
 import { formatPrice } from "@/lib/productUtils";
@@ -10,8 +10,7 @@ export default function OrderSummary({ children }: { children?: React.ReactNode 
   const [code, setCode] = useState("");
   const [feedback, setFeedback] = useState<{ ok: boolean; message: string } | null>(null);
 
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
+  const submit = () => {
     const result = applyCoupon(code);
     setFeedback(result);
     if (result.ok) setCode("");
@@ -27,16 +26,22 @@ export default function OrderSummary({ children }: { children?: React.ReactNode 
             <button onClick={() => { removeCoupon(); setFeedback(null); }} className="font-semibold text-pink-600">Remove</button>
           </div>
         ) : (
-          <form onSubmit={submit} className="flex gap-2">
+          <div className="flex gap-2">
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  submit();
+                }
+              }}
               placeholder="Enter coupon code"
               aria-label="Coupon code"
               className="flex-1 rounded-lg border px-3 py-2 text-sm uppercase outline-none focus:border-pink-500"
             />
-            <button className="rounded-lg bg-gray-900 px-4 text-sm font-semibold text-white">Apply</button>
-          </form>
+            <button type="button" onClick={submit} className="rounded-lg bg-gray-900 px-4 text-sm font-semibold text-white">Apply</button>
+          </div>
         )}
         {feedback && <p className={`mt-2 text-xs ${feedback.ok ? "text-green-700" : "text-red-600"}`}>{feedback.message}</p>}
         {!coupon && (
