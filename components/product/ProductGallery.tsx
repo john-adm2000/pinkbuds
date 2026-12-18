@@ -8,61 +8,29 @@ type Props = {
   name: string;
 };
 
-export default function ProductGallery({
-  images,
-  name,
-}: Props) {
-  const [selectedImage, setSelectedImage] = useState(images[0]);
+export default function ProductGallery({ images, name }: Props) {
+  const [selected, setSelected] = useState(0);
 
   return (
-    <div className="flex gap-6">
+    <div className="flex flex-col-reverse gap-3 sm:flex-row">
+      {images.length > 1 && (
+        <div className="flex gap-3 sm:flex-col">
+          {images.map((image, index) => (
+            <button
+              key={image}
+              onClick={() => setSelected(index)}
+              aria-label={`View image ${index + 1}`}
+              className={`relative h-16 w-16 overflow-hidden rounded-lg border-2 sm:h-20 sm:w-20 ${selected === index ? "border-pink-600" : "border-gray-200"}`}
+            >
+              <Image src={image} alt="" fill sizes="80px" className="object-cover" />
+            </button>
+          ))}
+        </div>
+      )}
 
-      {/* Thumbnails */}
-
-      <div className="flex flex-col gap-4">
-
-        {images.map((image, index) => (
-
-          <button
-            key={index}
-            onClick={() => setSelectedImage(image)}
-            className={`overflow-hidden rounded-xl border-2 transition
-
-            ${
-              selectedImage === image
-                ? "border-pink-600"
-                : "border-gray-200"
-            }`}
-          >
-
-            <Image
-              src={image}
-              alt={name}
-              width={90}
-              height={90}
-              className="h-20 w-20 object-cover"
-            />
-
-          </button>
-
-        ))}
-
+      <div className="relative aspect-square flex-1 overflow-hidden rounded-2xl bg-pink-50">
+        <Image src={images[selected]} alt={name} fill priority sizes="(max-width: 1024px) 100vw, 50vw" className="object-cover" />
       </div>
-
-      {/* Main Image */}
-
-      <div className="flex-1">
-
-        <Image
-          src={selectedImage}
-          alt={name}
-          width={700}
-          height={700}
-          className="rounded-3xl bg-white shadow-xl"
-        />
-
-      </div>
-
     </div>
   );
 }

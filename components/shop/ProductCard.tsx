@@ -1,118 +1,52 @@
-"use client";
-
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 
+import WishlistButton from "./WishlistButton";
+import { formatPrice } from "@/lib/productUtils";
 import { Product } from "@/types/product";
-import { useCart } from "@/context/CartContext";
 
-type ProductCardProps = {
-  product: Product;
-};
-
-export default function ProductCard({
-  product,
-}: ProductCardProps) {
-  const { addToCart } = useCart();
-
+export default function ProductCard({ product }: { product: Product }) {
   return (
-    <div className="group overflow-hidden rounded-3xl bg-white shadow-md transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl">
-
-      {/* Product Image */}
-
-      <Link
-        href={`/shop/${product.slug}`}
-        className="relative block overflow-hidden"
-      >
+    <Link
+      href={`/shop/${product.slug}`}
+      className="group block overflow-hidden rounded-xl border border-gray-100 bg-white transition hover:shadow-lg"
+    >
+      <div className="relative aspect-square overflow-hidden bg-pink-50">
         <Image
           src={product.image}
           alt={product.name}
-          width={600}
-          height={600}
-          className="h-72 w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          fill
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
-
-        <span className="absolute left-4 top-4 rounded-full bg-pink-600 px-3 py-1 text-sm font-semibold text-white">
-          {product.discount}
-        </span>
-
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-          }}
-          className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white shadow transition hover:scale-110"
-        >
-          ❤️
-        </button>
-      </Link>
-
-      {/* Content */}
-
-      <div className="p-6">
-
-        <div className="flex items-center gap-2">
-
-          <span className="font-semibold text-yellow-500">
-            ⭐ {product.rating}
+        {product.bestseller && (
+          <span className="absolute left-2 top-2 rounded bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-gray-900">
+            BESTSELLER
           </span>
-
-          <span className="text-sm text-gray-500">
-            ({product.reviews})
-          </span>
-
-        </div>
-
-        <Link href={`/shop/${product.slug}`}>
-
-          <h3 className="mt-3 text-xl font-semibold hover:text-pink-600 transition">
-            {product.name}
-          </h3>
-
-        </Link>
-
-        <p className="mt-2 text-sm text-gray-500">
-          {product.brand}
-        </p>
-
-        <div className="mt-4 flex items-center gap-3">
-
-          <span className="text-2xl font-bold text-pink-600">
-            ₹{product.price}
-          </span>
-
-          <span className="text-gray-400 line-through">
-            ₹{product.oldPrice}
-          </span>
-
-        </div>
-
-        <div className="mt-3">
-
-          {product.stock > 0 ? (
-
-            <span className="text-sm font-medium text-green-600">
-              ✓ In Stock
-            </span>
-
-          ) : (
-
-            <span className="text-sm font-medium text-red-600">
-              Out of Stock
-            </span>
-
-          )}
-
-        </div>
-
-        <button
-          onClick={() => addToCart(product)}
-          className="mt-6 w-full rounded-full bg-pink-600 py-3 font-semibold text-white transition hover:bg-pink-700"
-        >
-          Add To Cart
-        </button>
-
+        )}
+        <WishlistButton productId={product.id} className="absolute right-2 top-2" />
       </div>
 
-    </div>
+      <div className="p-3">
+        <h3 className="line-clamp-1 text-sm font-medium text-gray-800 group-hover:text-pink-600 sm:text-base">
+          {product.name}
+        </h3>
+
+        <div className="mt-1 flex flex-wrap items-baseline gap-x-2">
+          <span className="font-bold text-gray-900">{formatPrice(product.price)}</span>
+          <span className="text-xs text-gray-400 line-through">{formatPrice(product.oldPrice)}</span>
+          <span className="text-xs font-semibold text-green-600">{product.discount}</span>
+        </div>
+
+        <div className="mt-2 flex items-center justify-between text-xs">
+          <span className="rounded bg-green-600 px-1.5 py-0.5 font-semibold text-white">
+            {product.rating} ★
+          </span>
+          <span className="text-gray-500">
+            {product.sameDay ? "Earliest: Today" : "Earliest: Tomorrow"}
+          </span>
+        </div>
+      </div>
+    </Link>
   );
 }

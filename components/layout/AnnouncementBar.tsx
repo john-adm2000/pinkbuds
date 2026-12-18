@@ -1,18 +1,14 @@
+import { site } from "@/lib/site";
+
 export default function AnnouncementBar() {
   return (
-    <div className="bg-pink-600 text-white text-sm">
-      <div className="mx-auto flex max-w-7xl items-center justify-center gap-8 py-2 px-4">
-
-        <span>🚚 Free Same Day Delivery</span>
-
-        <span className="hidden md:block">
-          🌸 Fresh Flowers Handcrafted Daily
-        </span>
-
-        <span className="hidden lg:block">
-          💳 100% Secure Payments
-        </span>
-
+    <div className="bg-pink-700 text-xs text-white sm:text-sm">
+      <div className="mx-auto flex max-w-7xl items-center justify-center gap-6 px-4 py-2 sm:justify-between">
+        <span>Same-day & midnight delivery across Delhi NCR</span>
+        <span className="hidden md:block">Flat 10% off your first order — use WELCOME10</span>
+        <a href={`tel:${site.phone.replace(/\s/g, "")}`} className="hidden hover:underline sm:block">
+          Call us: {site.phone}
+        </a>
       </div>
     </div>
   );
