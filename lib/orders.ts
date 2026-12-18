@@ -34,3 +34,9 @@ export const ordersStore = createPersistentStore<Order[]>("pinkbuds-orders", [])
 export function newOrderId() {
   return `PB${Date.now().toString().slice(-8)}`;
 }
+
+/** Strips formatting and a leading +91 / 0 so pasted numbers compare as 10 digits. */
+export function normalizeMobile(value: string) {
+  const digits = value.replace(/\D/g, "");
+  return digits.length > 10 ? digits.replace(/^(91|0)/, "") : digits;
+}

@@ -8,7 +8,7 @@ import OrderSummary from "@/components/cart/OrderSummary";
 import { useCart } from "@/context/CartContext";
 import { isSlotExpired } from "@/lib/cartValidation";
 import { findCityByPincode } from "@/lib/delivery";
-import { Address, newOrderId, Order, ordersStore } from "@/lib/orders";
+import { Address, newOrderId, normalizeMobile, Order, ordersStore } from "@/lib/orders";
 import { useNow } from "@/lib/useNow";
 
 const paymentMethods = [
@@ -47,10 +47,10 @@ export default function CheckoutPage() {
     const next: Record<string, string> = {};
     const mobile = /^[6-9]\d{9}$/;
     if (!recipient.name.trim()) next.rName = "Recipient name is required";
-    if (!mobile.test(recipient.mobile)) next.rMobile = "Enter a valid 10-digit mobile number";
+    if (!mobile.test(normalizeMobile(recipient.mobile))) next.rMobile = "Enter a valid 10-digit mobile number";
     if (recipient.line1.trim().length < 5) next.line1 = "Enter house / flat no. and street";
     if (!sender.name.trim()) next.sName = "Your name is required";
-    if (!mobile.test(sender.mobile)) next.sMobile = "Enter a valid 10-digit mobile number";
+    if (!mobile.test(normalizeMobile(sender.mobile))) next.sMobile = "Enter a valid 10-digit mobile number";
     if (!/^\S+@\S+\.\S+$/.test(sender.email)) next.email = "Enter a valid email";
     if (now && cart.cart.some((line) => isSlotExpired(line, now))) next.slot = "A delivery slot in your cart has expired. Please update your cart.";
     if (new Set(cart.cart.map((l) => l.delivery.pincode)).size > 1) next.slot = "All items must be delivered to the same pincode.";
@@ -70,8 +70,8 @@ export default function CheckoutPage() {
       id: newOrderId(),
       createdAt: new Date().toISOString(),
       lines: cart.cart,
-      recipient: { ...recipient, pincode: cartPincode, city: city.name },
-      sender,
+      recipient: { ...recipient, mobile: normalizeMobile(recipient.mobile), pincode: cartPincode, city: city.name },
+      sender: { ...sender, mobile: normalizeMobile(sender.mobile) },
       paymentMethod: paymentMethods.find((p) => p.id === payment)!.label,
       subtotal: cart.subtotal,
       discount: cart.discount,
@@ -99,7 +99,7 @@ export default function CheckoutPage() {
     </label>
   );
 
-  const digits = (v: string) => v.replace(/\D/g, "").slice(0, 10);
+  const digits = (v: string) => v.replace(/[^\d+ ]/g, "").slice(0, 16);
 
   return (
     <form onSubmit={placeOrder} className="mx-auto max-w-7xl px-4 py-8" noValidate>
@@ -111,7 +111,7 @@ export default function CheckoutPage() {
             <h2 className="mb-4 text-lg font-semibold">1. Recipient details</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {field("Recipient name", recipient.name, (v) => setRecipient({ ...recipient, name: v }), errors.rName)}
-              {field("Recipient mobile", recipient.mobile, (v) => setRecipient({ ...recipient, mobile: digits(v) }), errors.rMobile, { inputMode: "numeric" })}
+              {field("Recipient mobile", recipient.mobile, (v) => setRecipient({ ...recipient, mobile: digits(v) }), errors.rMobile, { inputMode: "tel" })}
               <div className="sm:col-span-2">
                 {field("House / flat no., building, street", recipient.line1, (v) => setRecipient({ ...recipient, line1: v }), errors.line1)}
               </div>
@@ -146,7 +146,7 @@ export default function CheckoutPage() {
             <h2 className="mb-4 text-lg font-semibold">2. Your details</h2>
             <div className="grid gap-4 sm:grid-cols-3">
               {field("Your name", sender.name, (v) => setSender({ ...sender, name: v }), errors.sName)}
-              {field("Your mobile", sender.mobile, (v) => setSender({ ...sender, mobile: digits(v) }), errors.sMobile, { inputMode: "numeric" })}
+              {field("Your mobile", sender.mobile, (v) => setSender({ ...sender, mobile: digits(v) }), errors.sMobile, { inputMode: "tel" })}
               {field("Email", sender.email, (v) => setSender({ ...sender, email: v }), errors.email, { type: "email" })}
             </div>
             <p className="mt-3 text-xs text-gray-500">We&apos;ll send order updates and delivery confirmation to you.</p>
