@@ -7,6 +7,7 @@ import {
   getShippingMethod,
   ShippingMethodId,
 } from "@/lib/delivery";
+import { ordersStore } from "@/lib/orders";
 import { createPersistentStore, usePersistentStore } from "@/lib/storage";
 
 export interface DeliverySelection {
@@ -37,6 +38,7 @@ export interface Coupon {
   code: string;
   description: string;
   minOrder: number;
+  firstOrderOnly?: boolean;
   apply: (subtotal: number) => number;
 }
 
@@ -45,6 +47,7 @@ export const coupons: Coupon[] = [
     code: "WELCOME10",
     description: "10% off your first order (up to ₹300)",
     minOrder: 0,
+    firstOrderOnly: true,
     apply: (subtotal) => Math.min(300, Math.round(subtotal * 0.1)),
   },
   {
@@ -117,7 +120,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const subtotal = cart.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
   const deliveryCharge = deliveryGroups(cart, subtotal).reduce((sum, group) => sum + group.charge, 0);
-  const coupon = coupons.find((c) => c.code === state.coupon && subtotal >= c.minOrder) ?? null;
+  const hasOrdered = usePersistentStore(ordersStore).length > 0;
+  const isEligible = (c: Coupon) => subtotal >= c.minOrder && !(c.firstOrderOnly && hasOrdered);
+  const coupon = coupons.find((c) => c.code === state.coupon && isEligible(c)) ?? null;
   const discount = coupon ? coupon.apply(subtotal) : 0;
 
   const addToCart = (line: NewCartLine) => {
@@ -166,6 +171,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const match = coupons.find((c) => c.code === code.trim().toUpperCase());
 
     if (!match) return { ok: false, message: "This coupon code is not valid." };
+    if (match.firstOrderOnly && hasOrdered) {
+      return { ok: false, message: `${match.code} is only valid on your first order.` };
+    }
     if (subtotal < match.minOrder) {
       return { ok: false, message: `Add items worth ₹${match.minOrder - subtotal} more to use ${match.code}.` };
     }
