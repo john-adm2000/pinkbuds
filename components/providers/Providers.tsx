@@ -3,22 +3,15 @@
 import { ReactNode } from "react";
 
 import { CartProvider } from "@/context/CartContext";
-import { CheckoutProvider } from "@/context/CheckoutContext";
+import { LocationProvider } from "@/context/LocationContext";
+import { WishlistProvider } from "@/context/WishlistContext";
 
-export default function Providers({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function Providers({ children }: { children: ReactNode }) {
   return (
-    <CartProvider>
-
-      <CheckoutProvider>
-
-        {children}
-
-      </CheckoutProvider>
-
-    </CartProvider>
+    <LocationProvider>
+      <WishlistProvider>
+        <CartProvider>{children}</CartProvider>
+      </WishlistProvider>
+    </LocationProvider>
   );
 }
