@@ -1,3 +1,4 @@
+import { products } from "@/components/data/products";
 import { categories, occasions } from "@/lib/catalog";
 import { cities } from "@/lib/delivery";
 
@@ -29,7 +30,9 @@ export const menu: MenuItem[] = [
         title: `${category.name} by Type`,
         links: [
           { label: `All ${category.name}`, href: `/category/${category.slug}` },
-          ...category.types.map((type) => ({ label: type, href: typeHref(category.slug, type) })),
+          ...category.types
+            .filter((type) => products.some((p) => p.category === category.slug && p.type === type))
+            .map((type) => ({ label: type, href: typeHref(category.slug, type) })),
         ],
       },
       occasionColumn,
@@ -38,7 +41,7 @@ export const menu: MenuItem[] = [
         links: [
           { label: "Same Day Delivery", href: "/collection/same-day" },
           { label: "Midnight Delivery", href: "/collection/midnight" },
-          ...cities.slice(0, 4).map((c) => ({ label: `${category.name} to ${c.name}`, href: `/city/${c.slug}` })),
+          ...cities.slice(0, 4).map((c) => ({ label: `Delivery in ${c.name}`, href: `/city/${c.slug}` })),
         ],
       },
     ],
