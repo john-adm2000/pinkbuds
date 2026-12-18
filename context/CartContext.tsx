@@ -121,7 +121,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const discount = coupon ? coupon.apply(subtotal) : 0;
 
   const addToCart = (line: NewCartLine) => {
-    const lineId = [
+    const lineId = JSON.stringify([
       line.productId,
       line.variant,
       line.eggless ? "eggless" : "egg",
@@ -129,7 +129,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       line.messageCard,
       line.cakeMessage,
       line.addonOf ?? "",
-    ].join("::");
+    ]);
 
     cartStore.set((prev) => {
       const existing = prev.lines.find((item) => item.lineId === lineId);
