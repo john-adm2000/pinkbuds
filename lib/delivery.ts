@@ -170,7 +170,15 @@ export function formatDateKey(key: string) {
   });
 }
 
-export function upcomingDates(days: number, now = new Date()) {
+const IST_OFFSET_MINUTES = 330;
+
+/** Delhi NCR wall-clock time, regardless of the shopper's time zone. */
+export function indiaNow(now = new Date()) {
+  return new Date(now.getTime() + (IST_OFFSET_MINUTES + now.getTimezoneOffset()) * 60_000);
+}
+
+export function upcomingDates(days: number, instant = new Date()) {
+  const now = indiaNow(instant);
   return Array.from({ length: days }, (_, i) => {
     const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
     return toDateKey(date);
@@ -184,8 +192,9 @@ export function availableSlots(
   method: ShippingMethod,
   dateKey: string,
   prepHours: number,
-  now = new Date()
+  instant = new Date()
 ) {
+  const now = indiaNow(instant);
   const date = fromDateKey(dateKey);
   const isToday = toDateKey(now) === dateKey;
   const isTomorrow =
