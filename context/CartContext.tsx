@@ -6,6 +6,7 @@ import {
   useState,
   ReactNode,
   useEffect,
+  useSyncExternalStore,
 } from "react";
 
 import { Product } from "@/types/product";
@@ -37,36 +38,47 @@ const CartContext = createContext<CartContextType | undefined>(
 );
 
 const STORAGE_KEY = "pinkbuds-cart";
+const subscribeToHydration = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 export function CartProvider({
   children,
 }: {
   children: ReactNode;
 }) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const hydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getClientSnapshot,
+    getServerSnapshot
+  );
+  const [storedCart, setCart] = useState<CartItem[]>(() => {
+    if (typeof window === "undefined") return [];
 
-  /* ---------- Load Cart ---------- */
-
-  useEffect(() => {
     const savedCart = localStorage.getItem(STORAGE_KEY);
 
     if (savedCart) {
       try {
-        setCart(JSON.parse(savedCart));
+        return JSON.parse(savedCart);
       } catch {
         localStorage.removeItem(STORAGE_KEY);
       }
     }
-  }, []);
+
+    return [];
+  });
+  const cart = hydrated ? storedCart : [];
 
   /* ---------- Save Cart ---------- */
 
   useEffect(() => {
+    if (!hydrated) return;
+
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify(cart)
+      JSON.stringify(storedCart)
     );
-  }, [cart]);
+  }, [hydrated, storedCart]);
 
   /* ---------- Add ---------- */
 
