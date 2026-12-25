@@ -13,7 +13,7 @@ export default function EmptyCart() {
       </h2>
 
       <p className="mt-3 text-gray-500">
-        Looks like you haven't added any flowers yet.
+        Looks like you haven&apos;t added any flowers yet.
       </p>
 
       <Link
